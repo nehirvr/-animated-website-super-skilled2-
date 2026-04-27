@@ -1,0 +1,44 @@
+{
+  "pipeline": "/animated-website",
+  "generatedAt": "2026-04-27T00:00:00Z",
+  "briefSource": "brief.txt",
+  "mcp": {
+    "stitch": "fired",
+    "firecrawl": "skipped",
+    "magic": "skipped"
+  },
+  "skills": {
+    "brand": "fired",
+    "ui-ux-pro-max": "fired",
+    "design-system": "fired",
+    "design": "fell-back",
+    "ui-styling": "fired",
+    "nano-banana-2": "fell-back"
+  },
+  "images": {
+    "hero-mockup": "tier-3",
+    "logo": "tier-3",
+    "section-icons-training": "tier-3",
+    "section-icons-academic": "tier-3",
+    "section-icons-work": "tier-3",
+    "section-icons-steps": "tier-3",
+    "section-icons-ai": "tier-3",
+    "testimonial-avatars": "tier-2",
+    "og-image": "fell-back"
+  },
+  "fallbackReasons": {
+    "nano-banana-2": "Insufficient balance on inference.sh account",
+    "design": "GEMINI_API_KEY not set in environment",
+    "og-image": "Depends on design skill which fell back",
+    "firecrawl": "No reference URLs in brief",
+    "magic": "No 21st.dev components explicitly requested"
+  },
+  "stitchProjectId": "8156476990137124447",
+  "stitchScreenIds": {
+    "hero": "bbf2ed46f9474f998de02ed826a48786",
+    "features": "891194f5d861445aad6d6142804265b5",
+    "how-it-works": "d7eed808f2cb48fa80224f5c0ca87021",
+    "ai-coach-testimonials": "caddba7910dd4074b6fc6c769d96bf26",
+    "cta-footer": "22e01afabb3945e4bc4f29ad91c66268"
+  }
+}

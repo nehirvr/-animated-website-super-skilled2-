@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Athlete OS — Your three worlds. One system.</title>
+<meta name="description" content="Plan your day across training, class, and work — then track how you actually grew."/>
+<meta property="og:title" content="Athlete OS — Your three worlds. One system."/>
+<meta property="og:description" content="Plan your day across training, class, and work — then track how you actually grew."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* ══════════════════════════════════════════
+   DESIGN TOKENS — Athlete OS
+══════════════════════════════════════════ */
+:root {
+  --bg:           #0A0A0F;
+  --surface:      #13131A;
+  --surface-up:   #1C1C26;
+  --border:       #2A2A38;
+  --primary:      #4F8EF7;
+  --primary-dim:  #1E3A6E;
+  --accent:       #F7C948;
+  --success:      #3DD68C;
+  --warning:      #F97316;
+  --danger:       #EF4444;
+  --purple:       #A855F7;
+  --text-1:       #F2F2F5;
+  --text-2:       #8888A0;
+  --text-3:       #4A4A60;
+  --ease:         cubic-bezier(0.16,1,0.3,1);
+  --t-fast:       150ms;
+  --t-std:        250ms;
+  --sidebar-w:    240px;
+  --radius:       10px;
+}
+
+/* ══════════════════════════════════════════
+   BASE
+══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;font-size:16px;}
+body{
+  background:var(--bg);
+  color:var(--text-1);
+  font-family:'DM Sans',system-ui,sans-serif;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  display:flex;
+  min-height:100vh;
+}
+.serif{font-family:'DM Serif Display',Georgia,serif;}
+.mono{font-family:'JetBrains Mono','Fira Code',monospace;}
+a{text-decoration:none;color:inherit;}
+a,button,[role="button"]{cursor:pointer!important;}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0;}
+
+/* ══════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════ */
+#sidebar{
+  width:var(--sidebar-w);
+  min-height:100vh;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;z-index:100;
+  transition:transform .3s var(--ease);
+}
+.sidebar-brand{
+  padding:22px 20px 18px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.sidebar-brand .s-logo{
+  width:34px;height:34px;border-radius:9px;
+  background:var(--primary);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.sidebar-brand h1{font-size:.95rem;font-weight:700;letter-spacing:-.02em;color:var(--text-1);}
+.sidebar-brand p{font-size:.65rem;color:var(--text-2);margin-top:1px;}
+
+.nav-section{padding:18px 12px 6px;flex:1;}
+.nav-label{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--text-3);padding:0 8px;margin-bottom:5px;margin-top:12px;}
+.nav-label:first-child{margin-top:0;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:8px;cursor:pointer;
+  font-size:.82rem;font-weight:500;color:var(--text-2);
+  transition:background var(--t-fast),color var(--t-fast);
+  margin-bottom:2px;user-select:none;
+}
+.nav-item:hover{background:var(--surface-up);color:var(--text-1);}
+.nav-item.active{background:rgba(79,142,247,.12);color:var(--primary);font-weight:600;}
+.nav-item .ni{font-size:.95rem;width:20px;text-align:center;flex-shrink:0;}
+.nav-badge{
+  margin-left:auto;background:var(--primary);color:#fff;
+  font-size:.58rem;font-weight:700;padding:2px 6px;border-radius:999px;min-width:18px;text-align:center;
+}
+.sidebar-footer{
+  padding:14px 20px;border-top:1px solid var(--border);
+  font-size:.67rem;color:var(--text-3);line-height:1.5;
+}
+
+/* ══════════════════════════════════════════
+   MAIN AREA
+══════════════════════════════════════════ */
+#main-wrap{
+  margin-left:var(--sidebar-w);
+  flex:1;min-height:100vh;
+  display:flex;flex-direction:column;
+}
+.topbar{
+  display:none;padding:13px 16px;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  align-items:center;gap:14px;
+  position:sticky;top:0;z-index:50;
+}
+#menu-btn{background:none;border:none;cursor:pointer;color:var(--text-2);font-size:1.3rem;padding:4px;}
+.topbar-title{font-weight:700;font-size:.92rem;}
+.sidebar-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;
+}
+.sidebar-overlay.show{display:block;}
+
+/* ══════════════════════════════════════════
+   PAGE SYSTEM
+══════════════════════════════════════════ */
+.page{display:none;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.page.active{animation:fadeIn .22s var(--ease);}
+
+/* ══════════════════════════════════════════
+   APP COMPONENTS (productivity tools)
+══════════════════════════════════════════ */
+.app-wrap{padding:28px 32px;}
+@media(max-width:768px){.app-wrap{padding:18px 16px;}}
+
+.page-hdr{margin-bottom:24px;}
+.page-hdr h2{font-size:1.45rem;font-weight:700;letter-spacing:-.03em;}
+.page-hdr p{color:var(--text-2);font-size:.85rem;margin-top:4px;}
+
+/* Cards */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;
+}
+.card+.card{margin-top:14px;}
+.card-title{
+  font-size:.83rem;font-weight:700;color:var(--text-1);
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.card-title span{color:var(--text-2);font-weight:400;font-size:.77rem;}
+
+/* Compact buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:8px 16px;border-radius:8px;border:none;
+  font-size:.8rem;font-weight:600;cursor:pointer!important;
+  transition:opacity var(--t-fast),transform .1s;
+  font-family:inherit;white-space:nowrap;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-primary:hover{opacity:.88;}
+.btn-ghost{background:var(--surface-up);color:var(--text-2);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text-1);border-color:var(--text-3);}
+.btn-danger{background:rgba(239,68,68,.1);color:var(--danger);border:1px solid rgba(239,68,68,.22);}
+.btn-danger:hover{background:rgba(239,68,68,.18);}
+.btn-sm{padding:5px 10px;font-size:.73rem;}
+
+/* Form fields */
+.frow{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px;}
+.field label{font-size:.68rem;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em;}
+.field input,.field select,.field textarea{
+  background:var(--surface-up);border:1px solid var(--border);border-radius:7px;
+  padding:8px 11px;font-size:.82rem;color:var(--text-1);font-family:inherit;outline:none;
+  transition:border-color var(--t-fast);
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--primary);box-shadow:0 0 0 2px rgba(79,142,247,.1);
+}
+.field select option{background:var(--surface-up);}
+.field textarea{resize:vertical;min-height:70px;}
+.field input::placeholder,.field textarea::placeholder{color:var(--text-3);}
+@media(max-width:640px){.frow{flex-direction:column;}}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:9999px;
+  font-size:.65rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;}
+.ba{background:rgba(247,201,72,.1);color:var(--accent);border:1px solid rgba(247,201,72,.22);}
+.bb{background:rgba(79,142,247,.1);color:var(--primary);border:1px solid rgba(79,142,247,.22);}
+.bp{background:rgba(168,85,247,.1);color:var(--purple);border:1px solid rgba(168,85,247,.22);}
+.badge-high{background:rgba(239,68,68,.12);color:var(--danger);}
+.badge-med{background:rgba(249,115,22,.12);color:var(--warning);}
+.badge-low{background:rgba(61,214,140,.12);color:var(--success);}
+
+/* Day tabs */
+.day-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+.day-tab{
+  padding:5px 13px;border-radius:7px;border:1px solid var(--border);
+  font-size:.76rem;font-weight:600;cursor:pointer;
+  background:var(--surface-up);color:var(--text-2);transition:all var(--t-fast) var(--ease);
+}
+.day-tab:hover{color:var(--text-1);}
+.day-tab.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+
+/* Exercise items */
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
+.exercise-list{display:flex;flex-direction:column;gap:9px;margin-top:4px;}
+.exercise-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface-up);border:1px solid var(--border);
+  border-radius:8px;padding:11px 13px;animation:slideIn .2s var(--ease);
+}
+.ex-name{font-weight:600;font-size:.83rem;color:var(--text-1);}
+.ex-meta{font-size:.7rem;color:var(--text-2);margin-top:2px;}
+.ex-actions{margin-left:auto;display:flex;gap:5px;}
+.muscle-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* Timetable */
+.timetable-wrap{overflow-x:auto;}
+.timetable{min-width:640px;border-collapse:collapse;width:100%;font-size:.76rem;}
+.timetable th{
+  background:var(--surface-up);color:var(--text-2);font-weight:700;font-size:.65rem;
+  text-transform:uppercase;letter-spacing:.07em;padding:9px 7px;
+  border:1px solid var(--border);text-align:center;position:sticky;top:0;z-index:2;
+}
+.timetable td{border:1px solid var(--border);padding:5px;vertical-align:top;min-width:90px;}
+.timetable td.time-col{
+  background:var(--surface-up);color:var(--text-2);font-weight:600;font-size:.7rem;
+  text-align:center;width:60px;min-width:60px;white-space:nowrap;
+}
+.lesson-block{
+  background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.28);
+  border-radius:6px;padding:5px 7px;margin-bottom:3px;cursor:pointer;
+  transition:background var(--t-fast);animation:slideIn .2s var(--ease);
+}
+.lesson-block:hover{background:rgba(168,85,247,.22);}
+.lb-subject{font-weight:700;font-size:.73rem;color:#d09cf5;}
+.lb-meta{font-size:.65rem;color:var(--text-2);margin-top:1px;}
+
+/* Stars */
+.stars{display:flex;gap:5px;}
+.star{font-size:1.55rem;cursor:pointer;color:var(--text-3);transition:color .1s,transform .1s;line-height:1;}
+.star:hover,.star.lit{color:var(--accent);}
+.star:hover{transform:scale(1.15);}
+
+/* Feedback history */
+.feedback-entry{
+  background:var(--surface-up);border:1px solid var(--border);border-radius:8px;
+  padding:13px 15px;margin-bottom:9px;animation:slideIn .25s var(--ease);
+}
+.fe-header{display:flex;align-items:center;gap:9px;margin-bottom:9px;flex-wrap:wrap;}
+.fe-date{font-size:.7rem;font-weight:700;color:var(--text-2);}
+.fe-scores{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;}
+.fe-score-chip{
+  display:flex;align-items:center;gap:4px;font-size:.7rem;font-weight:700;
+  background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:3px 7px;
+}
+.fe-reflections{display:flex;gap:12px;flex-wrap:wrap;}
+.fe-reflection{flex:1;min-width:180px;}
+.fe-rlabel{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);margin-bottom:4px;}
+.fe-rtext{font-size:.77rem;color:var(--text-2);line-height:1.55;}
+
+/* Empty state */
+.empty-state{text-align:center;padding:36px 20px;color:var(--text-3);}
+.empty-state .eicon{font-size:2rem;margin-bottom:9px;}
+.empty-state p{font-size:.8rem;}
+
+/* Week overview */
+.week-ov{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.wd-col{text-align:center;}
+.wd-name{font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-bottom:4px;}
+.wd-count{background:var(--surface-up);border:1px solid var(--border);border-radius:6px;padding:5px 3px;font-size:.73rem;font-weight:700;color:var(--text-2);}
+.wd-count.has{border-color:var(--primary);color:var(--primary);background:rgba(79,142,247,.08);}
+
+/* Progress bars */
+.pb-wrap{flex:1;height:6px;background:var(--surface-up);border-radius:3px;overflow:hidden;}
+.pb-fill{height:100%;border-radius:3px;transition:width .6s var(--ease);}
+
+/* Divider */
+.divider{border:none;border-top:1px solid var(--border);margin:18px 0;}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:var(--surface);border:1px solid var(--success);
+  color:var(--text-1);font-size:.82rem;font-weight:600;
+  padding:10px 16px;border-radius:9px;box-shadow:0 8px 32px rgba(0,0,0,.5);
+  display:flex;align-items:center;gap:8px;
+  transform:translateY(100px);opacity:0;transition:transform .3s var(--ease),opacity .3s;
+}
+#toast.show{transform:translateY(0);opacity:1;}
+
+/* ══════════════════════════════════════════
+   LANDING PAGE STYLES
+══════════════════════════════════════════ */
+.lp-wrap{max-width:1100px;margin:0 auto;padding:0 28px;}
+.section{padding:88px 0;}
+@media(max-width:768px){.section{padding:56px 0;}}
+
+/* Scroll reveal */
+.js-on .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s var(--ease),transform .6s var(--ease);}
+.js-on .reveal.visible{opacity:1;transform:none;}
+.d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.3s;}.d4{transition-delay:.4s;}
+
+@keyframes fadeRise{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:none;}}
+@keyframes breathe{0%,100%{opacity:.25;transform:scale(1);}50%{opacity:.45;transform:scale(1.06);}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 60px -20px rgba(79,142,247,.28);}50%{box-shadow:0 0 90px -10px rgba(79,142,247,.45);}}
+@keyframes float1{0%,100%{transform:translateY(0) translateX(0);}33%{transform:translateY(-18px) translateX(10px);}66%{transform:translateY(10px) translateX(-8px);}}
+@keyframes float2{0%,100%{transform:translateY(0) translateX(0);}33%{transform:translateY(14px) translateX(-12px);}66%{transform:translateY(-10px) translateX(16px);}}
+@keyframes float3{0%,100%{transform:translateY(0);}50%{transform:translateY(-22px);}}
+@keyframes gridPulse{0%,100%{opacity:.022;}50%{opacity:.05;}}
+@keyframes tagFloat{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-8px) rotate(-2deg);}}
+@keyframes tagFloat2{0%,100%{transform:translateY(0) rotate(2deg);}50%{transform:translateY(-7px) rotate(2deg);}}
+@keyframes tagFloat3{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+@keyframes shimmerPass{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
+@keyframes twBlink{0%,100%{opacity:1;}50%{opacity:0;}}
+@keyframes mockPulse{0%,100%{border-color:var(--border);}50%{border-color:rgba(79,142,247,.32);}}
+
+.h-anim{animation:fadeRise .8s var(--ease) both;}
+.h1{animation-delay:.05s;}.h2{animation-delay:.2s;}.h3{animation-delay:.35s;}.h4{animation-delay:.5s;}.h5{animation-delay:.65s;}
+
+/* Hero grid & orbs */
+.hero-grid{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(79,142,247,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(79,142,247,.55) 1px,transparent 1px);
+  background-size:64px 64px;animation:gridPulse 5s ease-in-out infinite;
+  mask-image:radial-gradient(ellipse 85% 65% at 50% 45%,black 15%,transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse 85% 65% at 50% 45%,black 15%,transparent 80%);}
+.hero-orb{position:absolute;border-radius:50%;pointer-events:none;filter:blur(80px);}
+.hero-orb-1{width:520px;height:520px;top:-130px;left:-100px;background:radial-gradient(circle,rgba(79,142,247,.09),transparent 70%);animation:float1 9s ease-in-out infinite;}
+.hero-orb-2{width:400px;height:400px;bottom:-80px;right:-70px;background:radial-gradient(circle,rgba(168,85,247,.07),transparent 70%);animation:float2 12s ease-in-out infinite;}
+.hero-orb-3{width:280px;height:280px;top:38%;right:14%;background:radial-gradient(circle,rgba(247,201,72,.06),transparent 70%);animation:float3 7s ease-in-out infinite;}
+
+/* Floating hero tags */
+.htag{position:absolute;display:flex;align-items:center;gap:7px;
+  background:rgba(19,19,26,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(42,42,56,.85);border-radius:10px;padding:8px 14px;
+  font-size:.72rem;font-weight:600;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.6);z-index:2;}
+@media(max-width:680px){.htag{display:none;}}
+
+/* Marketing buttons (large, pill) */
+.btn-mkt{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 26px;border-radius:16px;font-size:.9rem;font-weight:600;
+  font-family:'DM Sans',sans-serif;cursor:pointer!important;
+  text-decoration:none;transition:all var(--t-fast) var(--ease);border:none;user-select:none;
+}
+.btn-mkt-p{background:var(--primary);color:#fff;}
+.btn-mkt-p:hover{background:var(--primary-dim);transform:translateY(-1px);box-shadow:0 8px 24px rgba(79,142,247,.3);}
+.btn-mkt-g{background:transparent;color:var(--text-1);border:1px solid var(--border);}
+.btn-mkt-g:hover{background:var(--surface-up);border-color:var(--primary);transform:translateY(-1px);}
+.btn-mkt-shimmer{position:relative;overflow:hidden;}
+.btn-mkt-shimmer::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);background-size:200% 100%;animation:shimmerPass 2.6s ease-in-out infinite;border-radius:inherit;pointer-events:none;}
+
+/* Typewriter */
+.tw-cursor{display:inline-block;width:2px;height:.85em;background:var(--primary);vertical-align:text-bottom;border-radius:2px;margin-left:3px;animation:twBlink .9s step-end infinite;}
+
+/* Marketing card hover */
+.mcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;}
+.mcard-hover{transition:transform var(--t-std) var(--ease),box-shadow var(--t-std) var(--ease),border-color var(--t-std) var(--ease);}
+.mcard-hover:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.55);border-color:rgba(79,142,247,.25);}
+
+/* Grids */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;}
+@media(max-width:900px){.two-col{grid-template-columns:1fr;gap:36px;}}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:800px){.three-col{grid-template-columns:1fr;}}
+@media(min-width:520px) and (max-width:800px){.three-col{grid-template-columns:repeat(2,1fr);}}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+@media(max-width:600px){.stat-row{grid-template-columns:1fr;}}
+.stat-cell{padding:26px;text-align:center;}
+.stat-cell+.stat-cell{border-left:1px solid var(--border);}
+@media(max-width:600px){.stat-cell+.stat-cell{border-left:none;border-top:1px solid var(--border);}}
+
+/* Mockup dashboard */
+.mock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+@media(max-width:640px){.mock-grid{grid-template-columns:1fr;}}
+.mock-col{background:var(--bg);padding:16px;}
+.mock-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:7px;}
+.mock-time{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text-3);margin-bottom:3px;}
+.mock-title{font-size:.78rem;font-weight:600;color:var(--text-1);}
+.mock-sub{font-size:.7rem;color:var(--text-2);}
+
+/* Energy bar */
+.energy-bar{display:flex;gap:4px;height:6px;}
+.pip{flex:1;border-radius:3px;background:var(--border);}
+.pip.on{background:var(--accent);}
+
+/* CTA form */
+.cta-form-row{display:flex;gap:10px;flex-wrap:wrap;max-width:440px;margin-bottom:10px;}
+.cta-form-row input{
+  flex:1;min-width:200px;background:var(--surface-up);border:1px solid var(--border);
+  color:var(--text-1);border-radius:16px;padding:13px 20px;font-size:.9rem;
+  font-family:'DM Sans',sans-serif;outline:none;transition:border-color var(--t-fast);
+}
+.cta-form-row input:focus{border-color:var(--primary);}
+.cta-form-row input::placeholder{color:var(--text-3);}
+
+/* Post-signup features */
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px;text-align:left;}
+@media(max-width:720px){.feat-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:400px){.feat-grid{grid-template-columns:1fr;}}
+.feat-item{background:var(--surface-up);border:1px solid var(--border);border-radius:10px;padding:15px;opacity:0;transform:translateY(14px);transition:opacity .45s var(--ease),transform .45s var(--ease);}
+.feat-item.unlocked{opacity:1;transform:translateY(0);}
+.feat-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:9px;}
+.feat-name{font-size:.78rem;font-weight:700;color:var(--text-1);margin-bottom:3px;}
+.feat-desc{font-size:.68rem;color:var(--text-2);line-height:1.5;}
+
+/* Responsive */
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%);}
+  #sidebar.open{transform:translateX(0);}
+  #main-wrap{margin-left:0;}
+  .topbar{display:flex;}
+}
+@media(max-width:480px){
+  .fe-reflections{flex-direction:column;}
+  .week-ov{grid-template-columns:repeat(4,1fr);}
+}
+
+/* Reduced motion */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:200ms!important;transition-duration:200ms!important;}
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- ══════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════ -->
+<nav id="sidebar" role="navigation" aria-label="Main navigation">
+  <div class="sidebar-brand">
+    <div class="s-logo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <defs><linearGradient id="bolt-g" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#6EAAFB"/><stop offset="100%" stop-color="#2D6FD9"/></linearGradient></defs>
+        <path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="url(#bolt-g)"/>
+      </svg>
+    </div>
+    <div>
+      <h1 class="serif" style="font-size:1.05rem;">Athlete OS</h1>
+      <p>Your three worlds. One system.</p>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" onclick="showPage('home')" id="nav-home">
+      <span class="ni">🏠</span> Home
+    </div>
+
+    <div class="nav-label">Your Tools</div>
+    <div class="nav-item" onclick="showPage('workout')" id="nav-workout">
+      <span class="ni">💪</span> Workout Planner
+      <span class="nav-badge" id="badge-workout">0</span>
+    </div>
+    <div class="nav-item" onclick="showPage('study')" id="nav-study">
+      <span class="ni">📚</span> Study Planner
+      <span class="nav-badge" id="badge-study" style="background:var(--purple)">0</span>
+    </div>
+    <div class="nav-item" onclick="showPage('feedback')" id="nav-feedback">
+      <span class="ni">📝</span> Weekly Review
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    All tool data saved locally.<br>No backend needed.
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     MAIN WRAPPER
+══════════════════════════════════════════ -->
+<div id="main-wrap">
+
+  <!-- Mobile top bar -->
+  <div class="topbar" id="topbar">
+    <button id="menu-btn" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+    <span class="topbar-title" id="topbar-title">Home</span>
+  </div>
+
+  <!-- ════════════════════════
+       HOME — LANDING PAGE
+  ════════════════════════ -->
+  <div class="page active" id="page-home">
+    <main id="main">
+
+    <!-- HERO -->
+    <section class="section" style="padding-top:80px;padding-bottom:72px;position:relative;overflow:hidden;" aria-label="Hero">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-3" aria-hidden="true"></div>
+
+      <div class="lp-wrap" style="text-align:center;position:relative;z-index:1;">
+        <div class="h-anim h1" style="margin-bottom:20px;">
+          <span class="badge ba">
+            <span style="width:5px;height:5px;border-radius:50%;background:var(--accent);display:inline-block;animation:breathe 2s ease-in-out infinite;" aria-hidden="true"></span>
+            Built for student athletes
+          </span>
+        </div>
+        <h1 class="serif h-anim h2" style="font-size:clamp(2.2rem,5.5vw,3.5rem);line-height:1.07;letter-spacing:-.025em;color:var(--text-1);margin-bottom:20px;">
+          Your three worlds.<br><span id="hero-tw" aria-hidden="true"></span><span class="tw-cursor" aria-hidden="true"></span><span class="sr-only">One system.</span>
+        </h1>
+        <p class="h-anim h3" style="font-size:1.1rem;color:var(--text-2);max-width:500px;margin:0 auto 34px;line-height:1.68;">
+          Plan your day across training, class, and work — then track how you actually grew.
+        </p>
+        <div class="h-anim h4" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:56px;">
+          <button onclick="showPage('workout')" class="btn-mkt btn-mkt-p btn-mkt-shimmer">Start planning <span aria-hidden="true">→</span></button>
+          <button onclick="showPage('feedback')" class="btn-mkt btn-mkt-g">Weekly Review</button>
+        </div>
+
+        <!-- Dashboard mockup -->
+        <div class="h-anim h5" style="position:relative;max-width:880px;margin:0 auto;padding:26px 0;">
+          <div class="htag" style="top:6px;left:0;animation:tagFloat 5s ease-in-out infinite;" aria-hidden="true">
+            <span style="width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 6px rgba(61,214,140,.5);flex-shrink:0;"></span>
+            <span style="color:var(--text-1);">Growth score</span>
+            <span class="mono" style="color:var(--success);font-size:.82rem;">82</span>
+          </div>
+          <div class="htag" style="top:6px;right:0;animation:tagFloat2 6.2s ease-in-out infinite;animation-delay:.9s;" aria-hidden="true">
+            <span style="color:var(--accent);">🔥</span>
+            <span style="color:var(--text-1);">12-day streak</span>
+          </div>
+          <div class="htag" style="bottom:6px;left:1%;animation:tagFloat3 7s ease-in-out infinite;animation-delay:1.3s;" aria-hidden="true">
+            <span style="color:var(--primary);">✓</span>
+            <span style="color:var(--text-2);">Recovery logged</span>
+          </div>
+          <div class="htag" style="bottom:6px;right:1%;animation:tagFloat 5.5s ease-in-out infinite;animation-delay:.5s;" aria-hidden="true">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2L4 14H11L10 22L20 10H13Z" fill="#4F8EF7"/></svg>
+            <span style="color:var(--text-2);">AI plan ready</span>
+          </div>
+          <div style="animation:glowPulse 5s ease-in-out infinite;">
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;max-width:840px;margin:0 auto;box-shadow:0 16px 64px rgba(0,0,0,.75);" role="img" aria-label="Athlete OS dashboard showing Training, Academic, and Work columns">
+              <div style="padding:13px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:rgba(28,28,38,.6);">
+                <span class="serif" style="font-size:.95rem;color:var(--text-1);">Today's focus</span>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span style="display:inline-flex;align-items:center;gap:5px;font-size:.62rem;color:var(--text-2);" aria-hidden="true">
+                    <span style="width:6px;height:6px;border-radius:50%;background:#10B981;box-shadow:0 0 5px rgba(16,185,129,.5);animation:breathe 2s ease-in-out infinite;"></span>
+                    AI live
+                  </span>
+                  <span class="badge ba"><span aria-hidden="true">🔥</span> 12 day streak</span>
+                </div>
+              </div>
+              <div class="mock-grid">
+                <div class="mock-col">
+                  <div style="display:flex;align-items:center;gap:7px;margin-bottom:12px;">
+                    <span style="width:3px;height:16px;background:var(--primary);border-radius:2px;" aria-hidden="true"></span>
+                    <span class="badge bb" style="font-size:.56rem;">Training</span>
+                  </div>
+                  <div class="mock-card" style="animation:mockPulse 2.8s ease-in-out infinite;"><div class="mock-time">06:00 AM</div><div class="mock-title">Heavy Lower Body</div><div class="mock-sub">Strength &amp; Conditioning</div></div>
+                  <div class="mock-card"><div class="mock-time">03:30 PM</div><div class="mock-title">Film Review</div><div class="mock-sub">Athletic Center</div></div>
+                </div>
+                <div class="mock-col">
+                  <div style="display:flex;align-items:center;gap:7px;margin-bottom:12px;">
+                    <span style="width:3px;height:16px;background:var(--purple);border-radius:2px;" aria-hidden="true"></span>
+                    <span class="badge bp" style="font-size:.56rem;">Academic</span>
+                  </div>
+                  <div class="mock-card"><div class="mock-time">09:00 AM</div><div class="mock-title">Kinesiology 301</div><div class="mock-sub">Lecture Hall B</div></div>
+                  <div class="mock-card" style="animation:mockPulse 2.8s ease-in-out infinite;animation-delay:.9s;"><div class="mock-time">01:00 PM</div><div class="mock-title">Biomechanics Lab</div><div class="mock-sub">Report due Friday</div></div>
+                </div>
+                <div class="mock-col">
+                  <div style="display:flex;align-items:center;gap:7px;margin-bottom:12px;">
+                    <span style="width:3px;height:16px;background:var(--accent);border-radius:2px;" aria-hidden="true"></span>
+                    <span class="badge ba" style="font-size:.56rem;">Work</span>
+                  </div>
+                  <div class="mock-card"><div class="mock-time">11:30 AM</div><div class="mock-title">Team Meeting</div><div class="mock-sub">Dining Hall</div></div>
+                  <div class="mock-card"><div class="mock-time">06:00 PM</div><div class="mock-title">Library Shift</div><div class="mock-sub">3 hrs</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features" style="background:var(--surface);" aria-label="Features">
+      <div class="lp-wrap">
+        <div class="reveal" style="text-align:center;max-width:580px;margin:0 auto 48px;">
+          <h2 class="serif" style="font-size:clamp(1.8rem,3.5vw,2.3rem);line-height:1.12;margin-bottom:12px;">Three worlds. Zero overlap — until now.</h2>
+          <p style="font-size:.975rem;color:var(--text-2);line-height:1.7;">Every tool you use sees only one piece. Athlete OS sees all three.</p>
+        </div>
+        <div class="three-col" style="margin-bottom:36px;">
+          <div class="mcard mcard-hover reveal d1" style="padding:28px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="g1" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#6EAAFB"/><stop offset="100%" stop-color="#2D6FD9"/></linearGradient></defs><path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="url(#g1)"/></svg>
+              <span class="badge bb">Training</span>
+            </div>
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:9px;">Athletic performance</h3>
+            <p style="font-size:.875rem;color:var(--text-2);line-height:1.72;">Track practice sessions, match results, recovery status, and coach notes. Know your load before the week starts.</p>
+          </div>
+          <div class="mcard mcard-hover reveal d2" style="padding:28px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L2 8l10 5 10-5-10-5z" fill="none" stroke="#A855F7" stroke-width="1.8" stroke-linejoin="round"/><path d="M2 13l10 5 10-5" stroke="#A855F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 18l10 5 10-5" stroke="#A855F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/></svg>
+              <span class="badge bp">Academic</span>
+            </div>
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:9px;">Coursework &amp; grades</h3>
+            <p style="font-size:.875rem;color:var(--text-2);line-height:1.72;">Assignments, exam dates, study sessions, GPA trend — your academic picture in plain sight, not buried across three apps.</p>
+          </div>
+          <div class="mcard mcard-hover reveal d3" style="padding:28px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" stroke="#F7C948" stroke-width="1.8"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" stroke="#F7C948" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span class="badge ba">Work</span>
+            </div>
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:9px;">Campus &amp; work shifts</h3>
+            <p style="font-size:.875rem;color:var(--text-2);line-height:1.72;">Shifts, responsibilities, hours logged. Plan around your schedule, not against it. One less thing to carry.</p>
+          </div>
+        </div>
+        <div class="stat-row reveal">
+          <div class="stat-cell">
+            <div class="mono" style="font-size:1.85rem;font-weight:700;color:var(--primary);" id="stat-1">94%</div>
+            <div style="font-size:.68rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;margin-top:3px;">avg attendance</div>
+          </div>
+          <div class="stat-cell">
+            <div class="mono" style="font-size:1.85rem;font-weight:700;color:var(--primary);" id="stat-2">6.2 hrs</div>
+            <div style="font-size:.68rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;margin-top:3px;">training/week</div>
+          </div>
+          <div class="stat-cell">
+            <div class="mono" style="font-size:1.85rem;font-weight:700;color:var(--primary);" id="stat-3">3</div>
+            <div style="font-size:.68rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;margin-top:3px;">domains unified</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section" id="howitworks" aria-label="How it works">
+      <div class="lp-wrap">
+        <div class="reveal" style="margin-bottom:48px;">
+          <div style="font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-2);margin-bottom:10px;">How it works</div>
+          <h2 class="serif" style="font-size:clamp(1.8rem,3.5vw,2.3rem);line-height:1.12;">Built around your day.</h2>
+        </div>
+        <div class="three-col" style="margin-bottom:40px;">
+          <div class="mcard mcard-hover reveal d1" style="background:var(--surface-up);padding:26px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+              <span class="mono" style="font-size:.7rem;color:var(--primary);background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.2);padding:3px 9px;border-radius:6px;">6:00 AM</span>
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;border:1px solid var(--border);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.5" stroke="#F2F2F5" stroke-width="1.8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2" stroke="#F2F2F5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+            <h3 style="font-size:1rem;font-weight:600;margin-bottom:9px;">Your day, planned.</h3>
+            <p style="font-size:.875rem;color:var(--text-2);line-height:1.72;">AI reads your practice schedule, classes, and work shifts — then builds a focused daily plan. One view, zero guesswork.</p>
+          </div>
+          <div class="reveal d2" style="background:var(--surface-up);border:1px solid rgba(79,142,247,.22);border-radius:10px;padding:26px;box-shadow:0 4px 28px rgba(79,142,247,.12);transform:translateY(-10px);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+              <span class="mono" style="font-size:.7rem;color:var(--accent);background:rgba(247,201,72,.1);border:1px solid rgba(247,201,72,.2);padding:3px 9px;border-radius:6px;">9:00 PM</span>
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;border:1px solid var(--border);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 12l2 2 4-4" stroke="#F2F2F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 4H5a1 1 0 00-1 1v14a1 1 0 001 1h14a1 1 0 001-1V5a1 1 0 00-1-1h-3" stroke="#F2F2F5" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+            <h3 style="font-size:1rem;font-weight:600;margin-bottom:9px;">Log what happened.</h3>
+            <p style="font-size:.875rem;color:var(--text-2);line-height:1.72;">Three quick fields — training, class, work. Rate your focus, add a note. Thirty seconds, done.</p>
+          </div>
+          <div class="mcard mcard-hover reveal d3" style="background:var(--surface-up);padding:26px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+              <span class="mono" style="font-size:.7rem;color:var(--success);background:rgba(61,214,140,.1);border:1px solid rgba(61,214,140,.2);padding:3px 9px;border-radius:6px;">11:00 PM</span>
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;border:1px solid var(--border);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" stroke="#3DD68C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><polyline points="16 7 22 7 22 13" stroke="#3DD68C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <h3 style="font-size:1rem;font-weight:600;margin-bottom:9px;">See how you grew.</h3>
+            <p style="font-size:.875rem;color:var(--text-2);line-height:1.72;">AI returns a growth score, three observations, and tomorrow's top focus. Honest. Practical. Yours.</p>
+          </div>
+        </div>
+        <div class="reveal" style="max-width:720px;margin:0 auto;background:var(--bg);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:10px;padding:28px;">
+          <div style="display:flex;flex-wrap:wrap;gap:26px;align-items:center;">
+            <div style="text-align:center;min-width:80px;">
+              <div style="font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-2);margin-bottom:5px;">Growth Score</div>
+              <div class="mono" style="font-size:3rem;font-weight:700;color:var(--primary);line-height:1;">82</div>
+              <div style="font-size:.66rem;color:var(--success);margin-top:4px;">↑ Trending up</div>
+            </div>
+            <ul style="flex:1;min-width:200px;list-style:none;display:flex;flex-direction:column;gap:10px;">
+              <li style="display:flex;gap:9px;align-items:flex-start;font-size:.875rem;color:var(--text-2);line-height:1.55;"><span style="color:var(--primary);flex-shrink:0;" aria-hidden="true">✓</span>Strength training efficiency peaked. Form held steady through final sets.</li>
+              <li style="display:flex;gap:9px;align-items:flex-start;font-size:.875rem;color:var(--text-2);line-height:1.55;"><span style="color:var(--primary);flex-shrink:0;" aria-hidden="true">✓</span>Afternoon lecture focus was lower — consider adjusting pre-class nutrition.</li>
+              <li style="display:flex;gap:9px;align-items:flex-start;font-size:.875rem;color:var(--text-2);line-height:1.55;"><span style="color:var(--accent);flex-shrink:0;" aria-hidden="true">→</span><span><strong style="color:var(--text-1);font-weight:600;">Tomorrow:</strong> Prioritize mobility in the AM to offset hamstring tightness.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="section" style="background:var(--surface);" aria-label="Testimonials">
+      <div class="lp-wrap">
+        <div class="reveal" style="text-align:center;margin-bottom:40px;">
+          <h2 class="serif" style="font-size:clamp(1.7rem,3.2vw,2.1rem);">Built by an athlete. Used by athletes.</h2>
+        </div>
+        <div class="three-col">
+          <div class="mcard mcard-hover reveal d1" style="padding:26px;display:flex;flex-direction:column;">
+            <div style="font-size:2rem;color:rgba(79,142,247,.2);line-height:1;margin-bottom:12px;" aria-hidden="true">"</div>
+            <p style="font-size:.875rem;font-style:italic;color:var(--text-1);line-height:1.78;margin-bottom:20px;flex:1;">"Balancing organic chemistry and double sessions used to break me every midterm. The AI Coach saw it coming and helped me plan before I burned out."</p>
+            <div style="display:flex;align-items:center;gap:11px;">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--surface-up);display:flex;align-items:center;justify-content:center;font-size:1.1rem;">⚽</div>
+              <div><div style="font-size:.875rem;font-weight:700;">Maya R.</div><div style="font-size:.68rem;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;margin-top:1px;">D2 Soccer · Pre-Med</div></div>
+            </div>
+          </div>
+          <div class="mcard mcard-hover reveal d2" style="padding:26px;display:flex;flex-direction:column;">
+            <div style="font-size:2rem;color:rgba(79,142,247,.2);line-height:1;margin-bottom:12px;" aria-hidden="true">"</div>
+            <p style="font-size:.875rem;font-style:italic;color:var(--text-1);line-height:1.78;margin-bottom:20px;flex:1;">"Finals week with a tournament used to be chaos. Athlete OS helped me plan around both. Stopped relying on four different apps the first week."</p>
+            <div style="display:flex;align-items:center;gap:11px;">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--surface-up);display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🤼</div>
+              <div><div style="font-size:.875rem;font-weight:700;">James T.</div><div style="font-size:.68rem;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;margin-top:1px;">D1 Wrestling · CS</div></div>
+            </div>
+          </div>
+          <div class="mcard mcard-hover reveal d3" style="padding:26px;display:flex;flex-direction:column;">
+            <div style="font-size:2rem;color:rgba(79,142,247,.2);line-height:1;margin-bottom:12px;" aria-hidden="true">"</div>
+            <p style="font-size:.875rem;font-style:italic;color:var(--text-1);line-height:1.78;margin-bottom:20px;flex:1;">"The end-of-day reflection took 30 seconds and made me realize I was consistently skipping recovery. Changed how I planned the rest of the semester."</p>
+            <div style="display:flex;align-items:center;gap:11px;">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--surface-up);display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🎾</div>
+              <div><div style="font-size:.875rem;font-weight:700;">Priya K.</div><div style="font-size:.68rem;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;margin-top:1px;">D3 Tennis · Business</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section" id="cta" aria-label="Get started">
+      <div class="lp-wrap" style="text-align:center;">
+        <div class="reveal">
+          <span class="badge ba" style="margin-bottom:20px;display:inline-flex;">Free to start</span>
+          <h2 class="serif" style="font-size:clamp(1.9rem,4.5vw,2.8rem);line-height:1.08;margin-bottom:16px;letter-spacing:-.025em;">One less thing to think about.</h2>
+          <p style="font-size:1rem;color:var(--text-2);max-width:440px;margin:0 auto 32px;line-height:1.68;">Your training, classes, and work — all in one place. Jump straight into your tools.</p>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:48px;">
+            <button onclick="showPage('workout')" class="btn-mkt btn-mkt-p btn-mkt-shimmer">Open Workout Planner →</button>
+            <button onclick="showPage('study')" class="btn-mkt btn-mkt-g">Study Planner</button>
+          </div>
+
+          <!-- Early access form -->
+          <div style="max-width:440px;margin:0 auto;">
+            <form id="signup-form" class="cta-form-row" novalidate aria-label="Early access signup">
+              <div style="flex:1;min-width:190px;position:relative;">
+                <label for="email-input" class="sr-only">Your email address</label>
+                <input id="email-input" type="email" placeholder="Your email for app launch" required autocomplete="email" aria-required="true" aria-describedby="email-err"/>
+                <div id="email-err" role="alert" aria-live="polite" style="display:none;position:absolute;bottom:-20px;left:4px;font-size:.7rem;color:var(--danger);"></div>
+              </div>
+              <button type="submit" class="btn-mkt btn-mkt-p" id="submit-btn" style="padding:13px 20px;">Notify me</button>
+            </form>
+            <div id="form-success" role="status" aria-live="polite" style="display:none;padding:13px 16px;background:rgba(61,214,140,.08);border:1px solid rgba(61,214,140,.18);border-radius:10px;font-size:.875rem;color:var(--success);margin-top:10px;">
+              ✓ You're on the list. We'll reach out when we launch.
+            </div>
+            <p style="font-size:.7rem;color:var(--text-3);margin-top:10px;">Free forever for student athletes.</p>
+          </div>
+
+          <!-- Post-signup features unlock -->
+          <div id="features-unlock" style="display:none;margin-top:40px;max-width:720px;margin-left:auto;margin-right:auto;">
+            <div style="text-align:center;margin-bottom:22px;">
+              <div style="display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;background:rgba(61,214,140,.12);border:1px solid rgba(61,214,140,.25);border-radius:50%;margin-bottom:10px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 12l2 2 4-4" stroke="#3DD68C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="#3DD68C" stroke-width="1.5"/></svg>
+              </div>
+              <h3 class="serif" style="font-size:1.35rem;margin-bottom:6px;">You're in. Here's what you get.</h3>
+              <p style="font-size:.82rem;color:var(--text-2);">Every feature unlocked — no tiers, no limits.</p>
+            </div>
+            <div class="feat-grid">
+              <div class="feat-item"><div class="feat-icon" style="background:rgba(79,142,247,.1);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14H11L10 22L20 10H13Z" fill="#4F8EF7"/></svg></div><div class="feat-name">AI Daily Planner</div><div class="feat-desc">Full schedule every morning.</div></div>
+              <div class="feat-item"><div class="feat-icon" style="background:rgba(61,214,140,.1);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="#3DD68C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 4H5a1 1 0 00-1 1v14a1 1 0 001 1h14a1 1 0 001-1V5a1 1 0 00-1-1h-3" stroke="#3DD68C" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="feat-name">End-of-Day Analysis</div><div class="feat-desc">Growth score + tomorrow's focus.</div></div>
+              <div class="feat-item"><div class="feat-icon" style="background:rgba(247,201,72,.1);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" stroke="#F7C948" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="feat-name">Progress Charts</div><div class="feat-desc">Weekly bars, monthly heatmaps.</div></div>
+              <div class="feat-item"><div class="feat-icon" style="background:rgba(168,85,247,.1);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke="#A855F7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="feat-name">AI Coach Chat</div><div class="feat-desc">Ask anything, get a direct answer.</div></div>
+              <div class="feat-item"><div class="feat-icon" style="background:rgba(79,142,247,.1);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="#4F8EF7" stroke-width="1.5"/><path d="M16 2v4M8 2v4M3 10h18" stroke="#4F8EF7" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="feat-name">Monthly Summary</div><div class="feat-desc">Full narrative of your growth.</div></div>
+              <div class="feat-item"><div class="feat-icon" style="background:rgba(249,115,22,.1);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#F97316" stroke-width="1.5"/><path d="M12 7v5l3 3" stroke="#F97316" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="feat-name">Energy-Aware Plans</div><div class="feat-desc">Rate 1–5, AI adjusts intensity.</div></div>
+              <div class="feat-item"><div class="feat-icon" style="background:rgba(61,214,140,.1);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="#3DD68C" stroke-width="1.8"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#3DD68C" stroke-width="1.5" stroke-linecap="round"/></svg></div><div class="feat-name">Season Mode</div><div class="feat-desc">In-season vs off-season priority.</div></div>
+              <div class="feat-item"><div class="feat-icon" style="background:rgba(239,68,68,.1);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="#EF4444" stroke-width="2" stroke-linecap="round"/></svg></div><div class="feat-name">Conflict Detection</div><div class="feat-desc">Finals + away match = smarter plan.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer style="background:var(--bg);border-top:1px solid var(--border);padding:40px 0 0;" role="contentinfo">
+      <div class="lp-wrap">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px;padding-bottom:32px;">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="gf" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#6EAAFB"/><stop offset="100%" stop-color="#2D6FD9"/></linearGradient></defs><path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="url(#gf)"/></svg>
+            <span class="serif" style="font-size:.95rem;color:var(--primary);">Athlete OS</span>
+          </div>
+          <nav aria-label="Footer navigation" style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;">
+            <button onclick="showPage('workout')" style="background:none;border:none;font-size:.77rem;color:var(--text-3);cursor:pointer;font-family:inherit;" onmouseover="this.style.color='var(--text-2)'" onmouseout="this.style.color='var(--text-3)'">Workout Planner</button>
+            <button onclick="showPage('study')" style="background:none;border:none;font-size:.77rem;color:var(--text-3);cursor:pointer;font-family:inherit;" onmouseover="this.style.color='var(--text-2)'" onmouseout="this.style.color='var(--text-3)'">Study Planner</button>
+            <button onclick="showPage('feedback')" style="background:none;border:none;font-size:.77rem;color:var(--text-3);cursor:pointer;font-family:inherit;" onmouseover="this.style.color='var(--text-2)'" onmouseout="this.style.color='var(--text-3)'">Weekly Review</button>
+          </nav>
+          <div style="font-size:.7rem;color:var(--text-3);">Built by a D2 volleyball player. © 2024 Athlete OS</div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding:18px 0;text-align:center;">
+          <span style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.28em;color:var(--text-3);">Plan. Track. Grow.</span>
+        </div>
+      </div>
+    </footer>
+
+    </main>
+  </div><!-- /page-home -->
+
+  <!-- ════════════════════════
+       WORKOUT PLANNER
+  ════════════════════════ -->
+  <div class="page" id="page-workout">
+    <div class="app-wrap">
+      <div class="page-hdr">
+        <h2>💪 Workout Planner</h2>
+        <p>Build your weekly training schedule. Pick a day, add exercises, save your plan.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title">Weekly Overview</div>
+        <div class="week-ov" id="workout-week-ov"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Add Exercise <span>— pick a day, fill in details, hit Add</span></div>
+        <div class="frow">
+          <div class="field" style="max-width:170px;"><label for="ex-day">Day</label>
+            <select id="ex-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+          </div>
+          <div class="field"><label for="ex-name">Exercise Name</label><input type="text" id="ex-name" placeholder="e.g. Barbell Squat" autocomplete="off"></div>
+          <div class="field" style="max-width:170px;"><label for="ex-muscle">Muscle Group</label>
+            <select id="ex-muscle"><option>Legs</option><option>Chest</option><option>Back</option><option>Shoulders</option><option>Arms</option><option>Core</option><option>Cardio</option><option>Full Body</option></select>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="field"><label for="ex-sets">Sets</label><input type="number" id="ex-sets" min="1" max="20" placeholder="4"></div>
+          <div class="field"><label for="ex-reps">Reps</label><input type="text" id="ex-reps" placeholder="8–12"></div>
+          <div class="field"><label for="ex-duration">Duration (min)</label><input type="number" id="ex-duration" min="1" placeholder="—"></div>
+          <div class="field"><label for="ex-note">Note (optional)</label><input type="text" id="ex-note" placeholder="e.g. RPE 8"></div>
+        </div>
+        <button class="btn btn-primary" onclick="addExercise()">+ Add Exercise</button>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="card-title">View by Day</div>
+        <div class="day-tabs" id="workout-day-tabs"></div>
+        <div id="workout-exercise-list"><div class="empty-state"><div class="eicon">🏋️</div><p>No exercises yet. Add one above.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════
+       STUDY PLANNER
+  ════════════════════════ -->
+  <div class="page" id="page-study">
+    <div class="app-wrap">
+      <div class="page-hdr">
+        <h2>📚 Study &amp; Lesson Planner</h2>
+        <p>Map out your week. Add subjects by day and time slot, set priority, see the full picture.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Add Lesson / Study Block</div>
+        <div class="frow">
+          <div class="field" style="max-width:150px;"><label for="ls-day">Day</label>
+            <select id="ls-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+          </div>
+          <div class="field" style="max-width:120px;"><label for="ls-time">Start Time</label><input type="time" id="ls-time" value="09:00"></div>
+          <div class="field"><label for="ls-subject">Subject / Lesson</label><input type="text" id="ls-subject" placeholder="e.g. Calculus II" autocomplete="off"></div>
+          <div class="field" style="max-width:120px;"><label for="ls-duration">Duration (min)</label><input type="number" id="ls-duration" min="15" step="15" placeholder="60"></div>
+        </div>
+        <div class="frow">
+          <div class="field" style="max-width:150px;"><label for="ls-priority">Priority</label>
+            <select id="ls-priority"><option value="High">🔴 High</option><option value="Med" selected>🟠 Medium</option><option value="Low">🟢 Low</option></select>
+          </div>
+          <div class="field"><label for="ls-notes">Notes (optional)</label><input type="text" id="ls-notes" placeholder="e.g. Chapter 5, review past exam"></div>
+        </div>
+        <button class="btn btn-primary" onclick="addLesson()">+ Add to Schedule</button>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="card-title">
+          Weekly Timetable
+          <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+            <select id="study-clear-day" class="field" style="max-width:120px;margin:0;padding:5px 9px;font-size:.75rem;border-radius:6px;background:var(--surface-up);border:1px solid var(--border);color:var(--text-1);outline:none;">
+              <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="clearStudyDay()">Clear Day</button>
+          </div>
+        </div>
+        <div class="timetable-wrap">
+          <table class="timetable" id="study-timetable" aria-label="Weekly study timetable">
+            <thead><tr id="timetable-header"></tr></thead>
+            <tbody id="timetable-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════
+       WEEKLY FEEDBACK
+  ════════════════════════ -->
+  <div class="page" id="page-feedback">
+    <div class="app-wrap">
+      <div class="page-hdr">
+        <h2>📝 Weekly Review</h2>
+        <p>Rate your consistency, reflect, and log it. Your growth record lives here.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">This Week's Review</div>
+        <div class="frow" style="align-items:flex-start;">
+          <div class="field">
+            <label>Workout Consistency</label>
+            <div class="stars" id="stars-workout" role="radiogroup" aria-label="Workout consistency"></div>
+            <div style="font-size:.7rem;color:var(--text-2);margin-top:4px;" id="stars-workout-label">Click to rate</div>
+          </div>
+          <div class="field">
+            <label>Study Consistency</label>
+            <div class="stars" id="stars-study" role="radiogroup" aria-label="Study consistency"></div>
+            <div style="font-size:.7rem;color:var(--text-2);margin-top:4px;" id="stars-study-label">Click to rate</div>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="frow" style="align-items:flex-start;">
+          <div class="field"><label for="fb-went-well">What went well this week?</label><textarea id="fb-went-well" placeholder="Nailed morning sessions, stayed on track with readings..."></textarea></div>
+          <div class="field"><label for="fb-improve">What to improve next week?</label><textarea id="fb-improve" placeholder="Sleep earlier, reduce phone time before workouts..."></textarea></div>
+        </div>
+
+        <!-- Score preview -->
+        <div id="fb-score-preview" style="display:none;margin-bottom:16px;">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:140px;background:var(--surface-up);border:1px solid var(--border);border-radius:8px;padding:11px 13px;">
+              <div style="font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);margin-bottom:5px;">Workout</div>
+              <div style="font-size:1.35rem;font-weight:800;color:var(--accent);" id="preview-workout-score">—</div>
+              <div class="pb-wrap" style="margin-top:5px;"><div class="pb-fill" id="pw-bar" style="background:var(--accent);width:0;"></div></div>
+            </div>
+            <div style="flex:1;min-width:140px;background:var(--surface-up);border:1px solid var(--border);border-radius:8px;padding:11px 13px;">
+              <div style="font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);margin-bottom:5px;">Study</div>
+              <div style="font-size:1.35rem;font-weight:800;color:var(--purple);" id="preview-study-score">—</div>
+              <div class="pb-wrap" style="margin-top:5px;"><div class="pb-fill" id="ps-bar" style="background:var(--purple);width:0;"></div></div>
+            </div>
+            <div style="flex:1;min-width:140px;background:var(--surface-up);border:1px solid var(--border);border-radius:8px;padding:11px 13px;">
+              <div style="font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);margin-bottom:5px;">Overall</div>
+              <div style="font-size:1.35rem;font-weight:800;color:var(--success);" id="preview-overall">—</div>
+              <div class="pb-wrap" style="margin-top:5px;"><div class="pb-fill" id="po-bar" style="background:var(--success);width:0;"></div></div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="submitFeedback()">Submit Weekly Review</button>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="card-title">Review History <button class="btn btn-danger btn-sm" onclick="clearAllFeedback()" style="margin-left:auto;">Clear All</button></div>
+        <div id="feedback-history"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main-wrap -->
+
+<!-- Toast -->
+<div id="toast" role="status" aria-live="polite">
+  <span id="toast-icon">✓</span><span id="toast-msg">Saved!</span>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════
+const PAGES = { home:'Home', workout:'Workout Planner', study:'Study Planner', feedback:'Weekly Review' };
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const navEl = document.getElementById('nav-' + id);
+  if (navEl) navEl.classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGES[id] || id;
+  closeSidebar();
+  if (id === 'home')     { initScrollReveal(); initTypewriter(); }
+  if (id === 'workout')  renderWorkout();
+  if (id === 'study')    renderStudy();
+  if (id === 'feedback') renderFeedbackHistory();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+let toastTimer;
+function showToast(msg, icon = '✓') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ══════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const MUSCLE_COLORS = { Legs:'#4f8ef7',Chest:'#ef4444',Back:'#3dd68c',Shoulders:'#f7c948',Arms:'#a855f7',Core:'#f97316',Cardio:'#06b6d4','Full Body':'#8888a0' };
+const PRIORITY_CLS = { High:'badge-high', Med:'badge-med', Low:'badge-low' };
+
+function ls(key, def) { try { return JSON.parse(localStorage.getItem(key)) || def; } catch { return def; } }
+function ss(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ══════════════════════════════════════════
+// WORKOUT
+// ══════════════════════════════════════════
+let workDayIdx = 0;
+function getW() { return ls('aos-workout', {}); }
+function saveW(d) { ss('aos-workout', d); }
+
+function addExercise() {
+  const day = document.getElementById('ex-day').value;
+  const name = document.getElementById('ex-name').value.trim();
+  if (!name) { showToast('Exercise name required', '⚠'); return; }
+  const muscle = document.getElementById('ex-muscle').value;
+  const sets = document.getElementById('ex-sets').value.trim();
+  const reps = document.getElementById('ex-reps').value.trim();
+  const dur  = document.getElementById('ex-duration').value.trim();
+  const note = document.getElementById('ex-note').value.trim();
+  const d = getW();
+  if (!d[day]) d[day] = [];
+  d[day].push({ id: Date.now(), name, muscle, sets, reps, duration: dur, note });
+  saveW(d);
+  ['ex-name','ex-sets','ex-reps','ex-duration','ex-note'].forEach(id => document.getElementById(id).value = '');
+  workDayIdx = DAYS.indexOf(day);
+  renderWorkout();
+  showToast(name + ' added to ' + day);
+}
+
+function deleteExercise(day, id) {
+  const d = getW();
+  d[day] = (d[day]||[]).filter(e => e.id !== id);
+  saveW(d);
+  renderWorkout();
+}
+
+function renderWorkout() {
+  const d = getW();
+  // Week overview
+  document.getElementById('workout-week-ov').innerHTML = DAYS.map(day => {
+    const cnt = (d[day]||[]).length;
+    return `<div class="wd-col"><div class="wd-name">${day.slice(0,3)}</div><div class="wd-count ${cnt?'has':''}">${cnt||'—'}</div></div>`;
+  }).join('');
+  // Day tabs
+  document.getElementById('workout-day-tabs').innerHTML = DAYS.map((day, i) => {
+    const cnt = (d[day]||[]).length;
+    return `<div class="day-tab ${i===workDayIdx?'active':''}" onclick="workDayIdx=${i};renderWorkout()">${day.slice(0,3)}${cnt?' ·'+cnt:''}</div>`;
+  }).join('');
+  // List
+  const day = DAYS[workDayIdx];
+  const exs = d[day]||[];
+  const list = document.getElementById('workout-exercise-list');
+  if (!exs.length) { list.innerHTML = `<div class="empty-state"><div class="eicon">🏋️</div><p>No exercises for ${day}.<br>Add one above.</p></div>`; return; }
+  list.innerHTML = '<div class="exercise-list">' + exs.map(ex => {
+    const color = MUSCLE_COLORS[ex.muscle]||'#8888a0';
+    const meta = [ex.sets?ex.sets+' sets':'', ex.reps?ex.reps+' reps':'', ex.duration?ex.duration+' min':'', ex.note].filter(Boolean).join(' · ');
+    return `<div class="exercise-item">
+      <div class="muscle-dot" style="background:${color}" title="${ex.muscle}"></div>
+      <div><div class="ex-name">${esc(ex.name)}</div><div class="ex-meta">${esc(meta)} <span class="badge" style="background:${color}22;color:${color};margin-left:4px;padding:1px 7px;font-size:.6rem;">${esc(ex.muscle)}</span></div></div>
+      <div class="ex-actions"><button class="btn btn-danger btn-sm" onclick="deleteExercise('${day}',${ex.id})" aria-label="Delete">✕</button></div>
+    </div>`;
+  }).join('') + '</div>';
+  // Badge
+  const total = Object.values(d).reduce((s,v) => s+v.length, 0);
+  document.getElementById('badge-workout').textContent = total;
+}
+
+// ══════════════════════════════════════════
+// STUDY
+// ══════════════════════════════════════════
+const TIMES = Array.from({length:17},(_,i)=>String(i+6).padStart(2,'0')+':00');
+function getL() { return ls('aos-study', []); }
+function saveL(d) { ss('aos-study', d); }
+
+function addLesson() {
+  const day = document.getElementById('ls-day').value;
+  const time = document.getElementById('ls-time').value;
+  const subject = document.getElementById('ls-subject').value.trim();
+  const duration = parseInt(document.getElementById('ls-duration').value)||60;
+  const priority = document.getElementById('ls-priority').value;
+  const notes = document.getElementById('ls-notes').value.trim();
+  if (!subject) { showToast('Subject required', '⚠'); return; }
+  const lessons = getL();
+  lessons.push({ id: Date.now(), day, time, subject, duration, priority, notes });
+  saveL(lessons);
+  document.getElementById('ls-subject').value = '';
+  document.getElementById('ls-notes').value = '';
+  renderStudy();
+  showToast(subject + ' added to ' + day);
+}
+
+function deleteLesson(id) {
+  saveL(getL().filter(l => l.id !== id));
+  renderStudy();
+}
+
+function clearStudyDay() {
+  const day = document.getElementById('study-clear-day').value;
+  saveL(getL().filter(l => l.day !== day));
+  renderStudy();
+  showToast(day + ' cleared', '🗑');
+}
+
+function renderStudy() {
+  const lessons = getL();
+  document.getElementById('timetable-header').innerHTML = '<th scope="col">Time</th>' + DAYS.map(d=>`<th scope="col">${d.slice(0,3)}</th>`).join('');
+  document.getElementById('timetable-body').innerHTML = TIMES.map(t => {
+    const cells = DAYS.map(d => {
+      const hits = lessons.filter(l => l.day===d && (l.time===t || l.time===t+':00'));
+      return `<td>${hits.map(l=>`<div class="lesson-block" onclick="deleteLesson(${l.id})" title="Click to remove"><div class="lb-subject">${esc(l.subject)}</div><div class="lb-meta">${l.duration}min · <span class="badge ${PRIORITY_CLS[l.priority]}">${l.priority}</span>${l.notes?' · '+esc(l.notes):''}</div></div>`).join('')}</td>`;
+    }).join('');
+    return `<tr><td class="time-col">${t}</td>${cells}</tr>`;
+  }).join('');
+  document.getElementById('badge-study').textContent = lessons.length;
+}
+
+// ══════════════════════════════════════════
+// FEEDBACK
+// ══════════════════════════════════════════
+let fbW = 0, fbS = 0;
+const STAR_LBL = { 1:'Poor',2:'Fair',3:'Good',4:'Great',5:'Outstanding' };
+
+function buildStars(cid, lid, onRate) {
+  const c = document.getElementById(cid);
+  c.innerHTML = '';
+  for (let i=1;i<=5;i++) {
+    const s = document.createElement('span');
+    s.textContent = '★'; s.className = 'star';
+    s.setAttribute('role','radio'); s.setAttribute('aria-label',i+' star'); s.setAttribute('tabindex','0');
+    s.addEventListener('click', () => {
+      onRate(i);
+      document.getElementById(lid).textContent = i+'/5 — '+STAR_LBL[i];
+      litStars(cid, i);
+      updatePreview();
+    });
+    s.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') s.click(); });
+    c.appendChild(s);
+  }
+}
+function litStars(cid, n) {
+  document.querySelectorAll('#'+cid+' .star').forEach((s,i) => s.classList.toggle('lit', i<n));
+}
+function updatePreview() {
+  const p = document.getElementById('fb-score-preview');
+  if (!fbW && !fbS) { p.style.display='none'; return; }
+  p.style.display='block';
+  const wp=(fbW/5)*100, sp=(fbS/5)*100, op=((fbW+fbS)/10)*100;
+  document.getElementById('preview-workout-score').textContent = fbW+'/5';
+  document.getElementById('preview-study-score').textContent   = fbS+'/5';
+  document.getElementById('preview-overall').textContent = Math.round(op)+'%';
+  requestAnimationFrame(()=>{
+    document.getElementById('pw-bar').style.width = wp+'%';
+    document.getElementById('ps-bar').style.width = sp+'%';
+    document.getElementById('po-bar').style.width = op+'%';
+  });
+}
+
+function submitFeedback() {
+  if (!fbW||!fbS) { showToast('Rate both categories first','⚠'); return; }
+  const wentWell = document.getElementById('fb-went-well').value.trim();
+  const improve  = document.getElementById('fb-improve').value.trim();
+  const log = ls('aos-feedback',[]);
+  log.unshift({ id:Date.now(), date:new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'short',day:'numeric'}), workoutRating:fbW, studyRating:fbS, wentWell, improve });
+  ss('aos-feedback', log);
+  fbW=0; fbS=0;
+  litStars('stars-workout',0); litStars('stars-study',0);
+  document.getElementById('stars-workout-label').textContent = 'Click to rate';
+  document.getElementById('stars-study-label').textContent = 'Click to rate';
+  document.getElementById('fb-went-well').value=''; document.getElementById('fb-improve').value='';
+  document.getElementById('fb-score-preview').style.display='none';
+  renderFeedbackHistory();
+  showToast('Weekly review saved!','📊');
+}
+
+function deleteFeedback(id) {
+  ss('aos-feedback', ls('aos-feedback',[]).filter(e=>e.id!==id));
+  renderFeedbackHistory();
+  showToast('Entry removed','🗑');
+}
+function clearAllFeedback() {
+  if (!confirm('Clear all review history?')) return;
+  ss('aos-feedback',[]);
+  renderFeedbackHistory();
+  showToast('Cleared','🗑');
+}
+
+function renderFeedbackHistory() {
+  const log = ls('aos-feedback',[]);
+  const c = document.getElementById('feedback-history');
+  if (!log.length) { c.innerHTML='<div class="empty-state"><div class="eicon">📊</div><p>No reviews yet. Submit your first weekly review above.</p></div>'; return; }
+  const stars = r => '★'.repeat(r)+'☆'.repeat(5-r);
+  c.innerHTML = log.map(e => {
+    const ov = Math.round(((e.workoutRating+e.studyRating)/10)*100);
+    return `<div class="feedback-entry">
+      <div class="fe-header">
+        <div class="fe-date">📅 ${esc(e.date)}</div>
+        <div class="fe-scores">
+          <div class="fe-score-chip"><span>💪</span>${stars(e.workoutRating)}</div>
+          <div class="fe-score-chip"><span>📚</span>${stars(e.studyRating)}</div>
+          <div class="fe-score-chip" style="color:var(--success);">Overall ${ov}%</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteFeedback(${e.id})">✕</button>
+      </div>
+      <div class="fe-reflections">
+        ${e.wentWell?`<div class="fe-reflection"><div class="fe-rlabel">✅ What went well</div><div class="fe-rtext">${esc(e.wentWell)}</div></div>`:''}
+        ${e.improve?`<div class="fe-reflection"><div class="fe-rlabel">🎯 To improve</div><div class="fe-rtext">${esc(e.improve)}</div></div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// LANDING PAGE — SCROLL REVEAL
+// ══════════════════════════════════════════
+let scrollRevealDone = false;
+function initScrollReveal() {
+  if (scrollRevealDone) return;
+  scrollRevealDone = true;
+  document.documentElement.classList.add('js-on');
+  if ('IntersectionObserver' in window) {
+    const obs = new IntersectionObserver(ents => {
+      ents.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+    }, { threshold:0.08, rootMargin:'0px 0px -30px 0px' });
+    document.querySelectorAll('#page-home .reveal').forEach(el => obs.observe(el));
+
+    // Counter animation
+    [{sel:'#stat-1',val:94,sfx:'%'},{sel:'#stat-2',val:6.2,sfx:' hrs'},{sel:'#stat-3',val:3,sfx:''}].forEach(d => {
+      const el = document.querySelector(d.sel);
+      if (!el) return;
+      const io = new IntersectionObserver(ents => {
+        ents.forEach(e => { if (e.isIntersecting) { animNum(el,d.val,d.sfx,1100); io.unobserve(el); } });
+      }, {threshold:.6});
+      io.observe(el);
+    });
+  } else {
+    document.querySelectorAll('#page-home .reveal').forEach(el => el.classList.add('visible'));
+  }
+}
+
+function animNum(el, target, suffix, ms) {
+  var t0=null, isF=String(target).includes('.');
+  function step(ts){
+    if(!t0) t0=ts;
+    var p=Math.min((ts-t0)/ms,1), ease=1-Math.pow(1-p,3);
+    el.textContent=(isF?(target*ease).toFixed(1):Math.round(target*ease))+suffix;
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ══════════════════════════════════════════
+// TYPEWRITER
+// ══════════════════════════════════════════
+let twDone = false;
+function initTypewriter() {
+  if (twDone) return; twDone = true;
+  var el = document.getElementById('hero-tw');
+  if (!el) return;
+  var text='One system.', i=0;
+  function tick(){ el.textContent=text.slice(0,i); i++; if(i<=text.length) setTimeout(tick,i<text.length?72:900); }
+  setTimeout(tick, 1400);
+}
+
+// ══════════════════════════════════════════
+// CTA FORM
+// ══════════════════════════════════════════
+(function(){
+  const form = document.getElementById('signup-form');
+  const emailEl = document.getElementById('email-input');
+  const errEl = document.getElementById('email-err');
+  const subBtn = document.getElementById('submit-btn');
+  const success = document.getElementById('form-success');
+  if (!form) return;
+  function showErr(m){errEl.textContent=m;errEl.style.display='block';emailEl.setAttribute('aria-invalid','true');emailEl.style.borderColor='var(--danger)';}
+  function clearErr(){errEl.style.display='none';emailEl.removeAttribute('aria-invalid');emailEl.style.borderColor='';}
+  emailEl.addEventListener('blur',()=>{ if(emailEl.value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value)) showErr('Enter a valid email.'); else clearErr(); });
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())){showErr('Enter a valid email.');emailEl.focus();return;}
+    subBtn.textContent='Submitting…'; subBtn.disabled=true; subBtn.style.opacity='.7';
+    setTimeout(()=>{
+      form.style.display='none'; success.style.display='block';
+      var panel=document.getElementById('features-unlock');
+      if(panel){ panel.style.display='block'; panel.querySelectorAll('.feat-item').forEach((item,i)=>setTimeout(()=>item.classList.add('unlocked'),150+i*70)); }
+    }, 700);
+  });
+})();
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+buildStars('stars-workout','stars-workout-label', r=>{fbW=r;});
+buildStars('stars-study','stars-study-label', r=>{fbS=r;});
+renderWorkout();
+renderStudy();
+renderFeedbackHistory();
+initScrollReveal();
+initTypewriter();
+</script>
+</body>
+</html>

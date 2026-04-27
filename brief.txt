@@ -1,0 +1,408 @@
+==============================================================
+SITE / APP: Athlete OS
+==============================================================
+
+ROLE / CONTEXT
+--------------
+Role: You are Lead Product Designer & Frontend Architect.
+Context: You are building "Athlete OS" — a web application designed
+specifically for student athletes juggling academics, training, and
+campus work simultaneously. The product was conceived by a D2 volleyball
+player and cybersecurity student at Gannon College who needed a single
+system to manage three demanding worlds at once.
+
+No existing tool (Notion, Google Calendar, MyFitnessPal) sees all three
+domains together. Athlete OS does.
+
+Target user: NCAA D1/D2/D3 student athletes, ages 18–24, balancing
+practice schedules, coursework deadlines, and part-time campus jobs.
+
+
+BUILD STACK
+-----------
+1. Frontend:     React + Next.js 14 (App Router)
+2. Styling:      Tailwind CSS + shadcn/ui component primitives
+3. State:        Zustand (client state) + React Query (server sync)
+4. Backend:      Supabase (auth + Postgres DB + real-time)
+5. AI layer:     Anthropic Claude API (daily plan generation,
+                 end-of-day reflection analysis, next-day suggestions)
+6. Charts:       Recharts (progress tracking, monthly summaries)
+7. Forms:        React Hook Form + Zod validation
+8. Hosting:      Vercel
+
+
+PURPOSE
+-------
+A daily planning and progress-tracking web app for student athletes.
+Core loop:
+  Morning  → view AI-generated plan for the day (practice + class + work)
+  Evening  → log what actually happened (training notes, class progress)
+  Night    → receive AI analysis: growth score, focus areas for tomorrow
+  Monthly  → visual summary of what was accomplished across all domains
+
+
+==============================================================
+STEP 1 — PRODUCT VISION
+==============================================================
+
+Core problem: Student athletes have no single system that understands
+the intersection of athletic performance + academic deadlines + work
+schedule. They over-rely on memory or fragmented tools.
+
+Core promise: One place that sees your full week, learns your patterns,
+and tells you — with clarity — what to focus on next.
+
+Three domains tracked simultaneously:
+1. ATHLETIC    — practice sessions, match results, physical metrics,
+                 coach notes, recovery status
+2. ACADEMIC    — courses, assignments, exam dates, study sessions,
+                 grade tracking
+3. WORK/CAMPUS — shifts, tasks, responsibilities
+
+Key differentiators:
+- AI understands the THREE-domain conflict (e.g. "finals week + away
+  match" triggers a different plan than a normal week)
+- Energy-aware scheduling: user inputs daily energy level (1–5),
+  AI adjusts plan intensity accordingly
+- Season-aware: in-season vs off-season mode changes plan priorities
+- End-of-day reflection loop creates a genuine growth record
+
+
+==============================================================
+STEP 2 — BRAND VOICE
+==============================================================
+
+Voice archetype: The Focused Coach — direct, clear, and motivating
+without being loud. Speaks like the best assistant coach you ever had:
+calm confidence, zero fluff, always practical.
+
+Tone dimensions (scale 1–5):
+- Formal ↔ Casual:        3 (balanced — professional but human)
+- Serious ↔ Playful:      2 (serious with occasional dry wit)
+- Reserved ↔ Expressive:  3 (measured expressiveness)
+- Modern ↔ Timeless:      2 (modern, functional language)
+
+Voice rules:
+- Second person always: "you," "your training," never "the user" or
+  "athletes"
+- Active voice. Short sentences. No corporate padding.
+- AI messages feel like a smart teammate, not a chatbot — "You crushed
+  the morning lift. Tomorrow's exam means a lighter evening session."
+- Numbers matter: always show progress quantitatively where possible.
+- Avoid: "amazing," "incredible," "world-class," "leverage,"
+  "synergy," "optimize" (overused), "crush it" (too bro-culture)
+
+Messaging framework:
+- Tagline (≤6 words):         "Your three worlds. One system."
+- Value prop (≤20 words):     "Plan your day across training, class,
+                               and work — then track how you actually
+                               grew."
+- Key phrases:                "Full picture," "Today's focus,"
+                              "Your growth record," "One less thing
+                              to think about," "Built for your week"
+
+
+==============================================================
+STEP 3 — DESIGN SYSTEM
+==============================================================
+
+Style keywords: minimal, focused, clean, high-contrast, data-forward,
+athletic precision, no decoration for decoration's sake
+
+Aesthetic direction: Editorial utility — the visual language of a
+well-designed sports analytics dashboard crossed with a premium
+notebook. Think Whoop meets Linear. Nothing decorative unless it
+carries meaning. Every element earns its place.
+
+Typography:
+- Display:   "DM Serif Display" or "Playfair Display" — gives weight
+             to key metrics and headings without feeling corporate
+- Body:      "DM Sans" or "Geist" — clean, high-legibility, modern
+- Mono:      "JetBrains Mono" — for stats, scores, time values
+- Type scale: 1.25 (major third) modular scale
+- Base size:  16px body, 1.6 line height
+
+COLOR SYSTEM (semantic roles):
+- Background:      #0A0A0F  (near-black — dark mode primary)
+- Surface:         #13131A  (card background)
+- Surface-raised:  #1C1C26  (elevated components)
+- Border:          #2A2A38  (subtle dividers)
+- Primary:         #4F8EF7  (electric blue — athletic, focused)
+- Primary-dim:     #1E3A6E  (hover / active states)
+- Accent:          #F7C948  (amber gold — achievements, streaks)
+- Success:         #3DD68C  (green — goals met, completed)
+- Warning:         #F97316  (orange — overdue, high load)
+- Danger:          #EF4444  (red — missed, failed)
+- Text-primary:    #F2F2F5  (near-white)
+- Text-secondary:  #8888A0  (muted labels)
+- Text-muted:      #4A4A60  (placeholders, disabled)
+
+Light mode tokens also defined (toggle supported):
+- Background:   #F8F8FC
+- Surface:      #FFFFFF
+- Border:       #E2E2EE
+- Text-primary: #0A0A1A
+
+Contrast: WCAG AA minimum on all text. AAA on body copy.
+
+SPACING & LAYOUT:
+- Base unit: 4px
+- Scale: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128
+- Max container: 1200px
+- Grid: 12-col desktop, 8-col tablet, 4-col mobile
+- Sidebar: 240px fixed (desktop), bottom nav (mobile)
+
+RADII:
+- sm 6px | md 10px | lg 16px | xl 24px | pill 9999px
+- Default card: md. Buttons: lg. Input: md.
+
+ELEVATION (dark mode):
+- sm   0 1px 4px  rgba(0,0,0,0.4)
+- md   0 4px 16px rgba(0,0,0,0.5)
+- lg   0 12px 40px rgba(0,0,0,0.6)
+
+MOTION:
+- Easing:     cubic-bezier(0.16, 1, 0.3, 1) — snappy settle
+- Micro:      150ms (toggles, badges)
+- Standard:   250ms (cards, modals)
+- Page:       400ms (route transitions)
+- Data load:  skeleton shimmer 1.2s loop
+- prefers-reduced-motion: collapse all to opacity 200ms
+
+
+==============================================================
+STEP 4 — APPLICATION SCREENS & LAYOUT
+==============================================================
+
+Screen order and purpose:
+
+1. ONBOARDING (3 steps)
+   — Sport + position + school + season status (in/off)
+   — Courses this semester (add/remove)
+   — Work schedule (days + hours)
+   — AI generates first weekly template on completion
+
+2. DASHBOARD (home)
+   — Today's AI-generated plan (3 columns: training / academic / work)
+   — Energy check-in widget (1–5 slider, emoji feedback)
+   — "What's due today" pull from academic domain
+   — Quick-log button (opens end-of-day modal)
+   — Streak counter + current weekly load score
+
+3. DAILY PLAN VIEW
+   — Hourly timeline (Google Calendar-style but minimal)
+   — Color-coded blocks: blue=training, purple=academic, amber=work
+   — AI suggestion bar at top: "Heavy practice today — move essay
+     draft to Thursday"
+   — Drag-to-reschedule (desktop), tap-to-edit (mobile)
+
+4. END-OF-DAY LOG
+   — Three-section form: Training / Academic / Work
+   — Each section: "What did you do?" (free text) +
+     "Rate your focus" (1–5) + optional note
+   — Submit → triggers AI analysis
+   — AI response card: growth score, highlight, tomorrow focus
+
+5. PROGRESS TRACKER
+   — Weekly bar chart: training hours vs academic hours vs work hours
+   — Monthly calendar heatmap (intensity per day)
+   — Domain-specific stats: GPA trend, practice attendance %, work
+     hours logged
+   — "Personal records" section: longest study streak, best focus
+     week, etc.
+
+6. AI COACH CHAT (lightweight)
+   — Single chat interface for ad-hoc questions
+   — Context-aware: AI knows your current schedule, season, load
+   — Example prompts surfaced: "How do I fit exam prep this week?",
+     "I'm exhausted — what can I cut today?"
+
+7. SETTINGS
+   — Profile (sport, school, year)
+   — Semester setup (courses, schedule)
+   — Notification preferences
+   — Dark / light mode toggle
+   — Data export (CSV)
+
+
+==============================================================
+STEP 5 — AI LAYER SPECIFICATION
+==============================================================
+
+AI model: Claude claude-sonnet-4-20250514 via Anthropic API
+
+Three AI touchpoints:
+
+1. MORNING PLAN GENERATION
+   Input:  user profile + today's calendar (practice times, class
+           times, work shifts) + energy level (1–5) + season status
+           + pending assignments + yesterday's reflection summary
+   Output: structured daily plan with time blocks, priority ranking,
+           and one-line rationale per block
+   Tone:   direct, brief, confident — "3 blocks today. Practice is
+           your anchor. Push the lab report to after dinner."
+
+2. END-OF-DAY ANALYSIS
+   Input:  today's log entries (training notes, academic notes, work
+           notes) + focus ratings + original plan
+   Output: growth score (0–100), 3 bullet observations, tomorrow's
+           top 3 focus items, one motivating insight
+   Tone:   honest coach — acknowledge wins and gaps without sugar-
+           coating or excessive praise
+
+3. MONTHLY SUMMARY
+   Input:  all daily logs for the month + season events + grades
+           (if entered)
+   Output: narrative summary + key stats + trend observations +
+           one recommendation for next month
+   Tone:   reflective, data-grounded — "You averaged 6.2 training
+           hours/week with 94% attendance. Academic focus dropped
+           week 3 — that aligns with the away trip."
+
+Prompt engineering notes:
+- Always pass full user context (sport, season, courses, work) as
+  system prompt
+- Keep responses structured (JSON for plan/analysis, Markdown for
+  chat/summary)
+- Max tokens: 800 for plans, 600 for analysis, 1200 for monthly
+- Temperature: 0.4 for plans (consistency), 0.7 for chat (warmth)
+
+
+==============================================================
+STEP 6 — INTERACTIVE COMPONENTS (shadcn/ui)
+==============================================================
+
+Required primitives:
+- Card           (daily plan blocks, stats, AI analysis)
+- Dialog         (end-of-day log modal, onboarding steps)
+- Form + Input   (all log forms — React Hook Form + Zod)
+- Slider         (energy check-in 1–5)
+- Tabs           (Dashboard domain tabs, Progress view switcher)
+- Tooltip        (stat definitions, AI insight explanations)
+- Badge          (domain tags: TRAINING / ACADEMIC / WORK, streak)
+- Toast          (log saved, plan generated, AI analysis ready)
+- Skeleton       (loading states for AI responses + charts)
+- Progress       (weekly load bar, goal completion)
+- Calendar       (monthly heatmap base)
+- Select         (sport selector, course selector)
+- Switch         (dark/light mode, notification toggles)
+- Textarea       (end-of-day free text fields)
+
+Interaction states on every element:
+default, hover, active, focus-visible, disabled, loading
+
+Focus-visible: 2px primary-color ring, 2px offset, radius-matched.
+Loading states: skeleton shimmer, not spinners (except AI generation).
+
+
+==============================================================
+STEP 7 — DATA ARCHITECTURE (Supabase / Postgres)
+==============================================================
+
+Core tables:
+
+users
+  id, email, name, sport, position, school, year, season_status,
+  created_at
+
+courses
+  id, user_id, name, code, credits, professor, meeting_days,
+  meeting_time, semester
+
+work_schedule
+  id, user_id, role, location, days[], hours_per_week
+
+daily_plans
+  id, user_id, date, energy_level, ai_plan_json, status,
+  created_at
+
+daily_logs
+  id, user_id, date, training_notes, training_focus_rating,
+  academic_notes, academic_focus_rating, work_notes,
+  work_focus_rating, created_at
+
+ai_analyses
+  id, user_id, log_id, growth_score, observations_json,
+  tomorrow_focus_json, insight_text, created_at
+
+monthly_summaries
+  id, user_id, month, year, summary_text, stats_json,
+  recommendation_text, created_at
+
+RLS policies: all tables locked to authenticated user's own rows.
+Real-time: daily_plans + ai_analyses subscribed for live UI updates.
+
+
+==============================================================
+STEP 8 — RESPONSIVE & ACCESSIBILITY
+==============================================================
+
+Breakpoints: 640 (sm), 768 (md), 1024 (lg), 1280 (xl). Mobile-first.
+
+Mobile layout:
+- Bottom navigation bar (5 items: Home, Plan, Log, Progress, Coach)
+- Full-screen modals for log entry
+- Swipeable daily plan cards
+
+Desktop layout:
+- Fixed left sidebar (240px) with nav + user card
+- Main content area (fluid)
+- Right panel (320px) for AI suggestions / today's summary
+
+Performance budget:
+- LCP < 2.0s (dashboard load)
+- CLS < 0.05
+- Skeleton states for all async content
+- Optimistic UI updates for log saves
+
+Accessibility:
+- Landmark regions: header, nav, main, aside, footer
+- Skip-to-content link
+- All form inputs: visible labels (no placeholder-only)
+- Color never the sole indicator (icons + labels alongside color)
+- Tap targets ≥ 44×44px
+- Screen reader announcements for AI analysis completion
+- ARIA live regions for toast notifications
+
+
+==============================================================
+STEP 9 — PAGES & ROUTES (Next.js App Router)
+==============================================================
+
+/                     → Landing / marketing page (logged-out)
+/login                → Auth (Supabase magic link + Google OAuth)
+/onboarding           → 3-step setup wizard (new users only)
+/dashboard            → Home (today's plan + energy check-in)
+/plan/[date]          → Daily plan detail + timeline view
+/log                  → End-of-day log entry (today default)
+/progress             → Charts + heatmap + stats
+/progress/monthly     → Monthly summary view
+/coach                → AI chat interface
+/settings             → Profile + semester + preferences
+
+Protected routes: all except / and /login redirect to /login if
+no active session.
+
+
+==============================================================
+STEP 10 — LAUNCH SCOPE (MVP vs V2)
+==============================================================
+
+MVP (build first):
+✓ Onboarding flow
+✓ Dashboard with daily plan
+✓ Energy check-in
+✓ End-of-day log
+✓ AI plan generation + end-of-day analysis
+✓ Basic progress charts (weekly)
+✓ Dark mode
+
+V2 (post-launch):
+○ Monthly AI summary
+○ AI Coach chat
+○ Team/coach shared view
+○ Mobile app (React Native)
+○ Calendar sync (Google Calendar API)
+○ GPA + grade tracking
+○ Teammate comparison (opt-in)
+○ Wearable integration (Whoop, Garmin)
